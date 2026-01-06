@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Diskon - Nutapos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../material-design-3/material-design-3.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="api-url-section">
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label">API URL</label>
+                    <input type="text" class="form-input" v-model="apiUrl" @change="loadDiscounts" placeholder="https://crudcrud.com/api/your-api-key/discounts">
+                </div>
+            </div>
+            <div v-if="alert.show" :class="'alert alert-'+alert.type">
+                <span class="material-icons">{{alert.type==='success'?'check_circle':'error'}}</span>
+                {{alert.message}}
+            </div>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Daftar Diskon</h1>
+                    <p class="page-subtitle">Total jumlah diskon: {{discounts.length}}</p>
+                </div>
+                <button class="btn btn-primary" @click="openModal()">
+                    <span class="material-icons">add</span>
+                    Tambah diskon
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <span class="material-icons">search</span>
+                            <input type="text" placeholder="Cari diskon" v-model="searchQuery">
+                        </div>
+                        <div class="filter-dropdown">
+                            <span class="material-icons">tune</span>
+                            Kopi Anak Bangsa
+                        </div>
+                    </div>
+                </div>
+                <div v-if="loading&&discounts.length===0" class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top:16px;color:#6b7280">Memuat data...</p>
+                </div>
+                <div v-else-if="filteredDiscounts.length===0" class="empty-state">
+                    <span class="material-icons">inventory_2</span>
+                    <h3>Belum ada data diskon</h3>
+                    <p>Klik tombol "Tambah diskon" untuk menambahkan diskon baru</p>
+                </div>
+                <div v-else class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"><input type="checkbox" v-model="selectAll" @change="toggleSelectAll"></th>
+                                <th class="sortable" @click="sortBy('namaDiskon')">Nama Diskon <span class="material-icons" style="font-size:16px;vertical-align:middle">{{sortColumn==='namaDiskon'?(sortDirection==='asc'?'arrow_upward':'arrow_downward'):'unfold_more'}}</span></th>
+                                <th class="sortable" @click="sortBy('nilaiDiskon')">Nilai Diskon <span class="material-icons" style="font-size:16px;vertical-align:middle">{{sortColumn==='nilaiDiskon'?(sortDirection==='asc'?'arrow_upward':'arrow_downward'):'unfold_more'}}</span></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="diskon in filteredDiscounts" :key="diskon._id">
+                                <td class="checkbox-cell"><input type="checkbox" v-model="selectedItems" :value="diskon._id"></td>
+                                <td>
+                                    <div class="discount-name">{{diskon.namaDiskon}}</div>
+                                    <div v-if="diskon.keterangan" style="font-size:13px;color:#6b7280;margin-top:2px">{{diskon.keterangan}}</div>
+                                    <span v-if="diskon.jenisDiskon==='Persentase'" class="badge badge-gray" style="margin-top:4px">{{diskon.jenisDiskon}}</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight:500">{{diskon.jenisDiskon==='Persentase'?diskon.nilaiDiskon+'%':'Rp '+formatNumber(diskon.nilaiDiskon)}}</div>
+                                    <div v-if="diskon.minimalBelanja" style="font-size:13px;color:#6b7280;margin-top:2px">Min. Rp {{formatNumber(diskon.minimalBelanja)}}</div>
+                                </td>
+                                <td style="text-align:right">
+                                    <button class="btn-icon" @click="editDiscount(diskon)" title="Edit"><span class="material-icons">edit</span></button>
+                                    <button class="btn-icon" @click="deleteDiscount(diskon._id)" title="Hapus"><span class="material-icons">delete</span></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div v-if="showModal" class="modal-overlay" @click="closeModalOverlay">
+            <div class="modal" @click.stop>
+                <div class="modal-header">
+                    <h2 class="modal-title">{{isEditing?'Edit Diskon':'Tambah Diskon Baru'}}</h2>
+                    <button class="btn-icon" @click="closeModal" type="button"><span class="material-icons">close</span></button>
+                </div>
+                <form @submit.prevent="submitForm">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label required">Nama Diskon</label>
+                            <input type="text" class="form-input" v-model="form.namaDiskon" placeholder="Contoh: Diskon Akhir Tahun" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label required">Jenis Diskon</label>
+                                <select class="form-input" v-model="form.jenisDiskon" required>
+                                    <option value="">Pilih Jenis</option>
+                                    <option value="Persentase">Persentase (%)</option>
+                                    <option value="Nominal">Nominal (Rp)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Nilai Diskon</label>
+                                <input type="number" class="form-input" v-model.number="form.nilaiDiskon" :placeholder="form.jenisDiskon==='Persentase'?'20':'50000'" min="0" step="any" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Minimal Belanja</label>
+                            <input type="number" class="form-input" v-model.number="form.minimalBelanja" placeholder="100000" min="0">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label required">Tanggal Mulai</label>
+                                <input type="date" class="form-input" v-model="form.tanggalMulai" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Tanggal Berakhir</label>
+                                <input type="date" class="form-input" v-model="form.tanggalBerakhir" :min="form.tanggalMulai" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Keterangan</label>
+                            <textarea class="form-input" v-model="form.keterangan" placeholder="Keterangan tambahan (opsional)" rows="3" style="resize:vertical"></textarea>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label class="checkbox-label">
+                                <input type="checkbox" v-model="form.aktif">
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @click="closeModal">Batal</button>
+                        <button type="submit" class="btn btn-primary" :disabled="loading">{{loading?'Loading...':isEditing?'Update':'Simpan'}}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="../vuejs/app.js"></script>
+</body>
+</html>

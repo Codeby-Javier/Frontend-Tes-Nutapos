@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Diskon - Pilih Referensi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #1f2937;
+        }
+
+        header {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            padding: 24px 16px;
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .header-note {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        main {
+            flex: 1;
+            padding: 40px 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .intro-section {
+            margin-bottom: 48px;
+        }
+
+        .intro-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+
+        .intro-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #4b5563;
+            max-width: 700px;
+        }
+
+        .references-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .reference-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .reference-card:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+
+        .reference-badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #047857;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .reference-number {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .reference-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .reference-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .features-list li {
+            font-size: 13px;
+            color: #4b5563;
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .features-list li:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        .reference-tech {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .reference-tech strong {
+            color: #1f2937;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .reference-button {
+            display: inline-block;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+        }
+
+        .reference-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .reference-button:active {
+            transform: translateY(0);
+        }
+
+        .info-section {
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 32px;
+        }
+
+        .info-section h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .info-section p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4b5563;
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .info-section li:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        footer {
+            background: #1f2937;
+            color: white;
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 22px;
+            }
+
+            .intro-title {
+                font-size: 20px;
+            }
+
+            .reference-card {
+                padding: 24px;
+            }
+
+            .reference-title {
+                font-size: 18px;
+            }
+
+            .reference-button {
+                padding: 14px 20px;
+                font-size: 13px;
+            }
+
+            header {
+                padding: 20px 16px;
+            }
+
+            main {
+                padding: 24px 16px;
+            }
+
+            .references-grid {
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="header-title">Manajemen Diskon</div>
+            <div class="header-subtitle">Aplikasi web interaktif untuk pengelolaan data diskon dengan antarmuka responsif dan intuitif</div>
+            <div class="header-note">
+                Proyek ini memiliki 2 referensi implementasi berbeda. Pilih salah satu untuk melihat versi lengkapnya.
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="intro-section">
+                <div class="intro-title">Pilih Referensi Implementasi</div>
+                <div class="intro-text">
+                    Proyek ini menyediakan dua versi dengan pendekatan berbeda. Kedua versi memiliki fitur CRUD lengkap dengan integrasi REST API, desain responsif, dan Material Design 3.
+                </div>
+            </div>
+
+            <div class="references-grid">
+                <div class="reference-card">
+                    <div class="reference-number">Referensi 1</div>
+                    <div class="reference-badge">Versi Sederhana</div>
+                    <div class="reference-title">Implementasi Compact</div>
+                    <div class="reference-description">
+                        Desain minimalis dan ringkas dengan fokus pada kepraktisan. Cocok untuk pemula yang ingin belajar Vue.js dengan struktur yang jelas.
+                    </div>
+
+                    <div class="reference-tech">
+                        <strong>Teknologi:</strong>
+                        Vue 3 Options API
+                    </div>
+
+                    <div class="features-list">
+                        <li>Input URL API secara manual di halaman</li>
+                        <li>8 field form yang lengkap dan fleksibel</li>
+                        <li>Material Icons integration</li>
+                        <li>Search dan sorting data</li>
+                        <li>Notifikasi auto-hide 5 detik</li>
+                    </div>
+
+                    <a href="index1/html/index.html" class="reference-button">Buka Referensi 1</a>
+                </div>
+
+                <div class="reference-card">
+                    <div class="reference-number">Referensi 2</div>
+                    <div class="reference-badge">Versi Modern</div>
+                    <div class="reference-title">Implementasi Professional</div>
+                    <div class="reference-description">
+                        Desain modern dan professional dengan fitur-fitur tambahan. Ideal untuk project production yang membutuhkan user experience yang premium.
+                    </div>
+
+                    <div class="reference-tech">
+                        <strong>Teknologi:</strong>
+                        Vue 3 Composition API
+                    </div>
+
+                    <div class="features-list">
+                        <li>Auto-load data dari API</li>
+                        <li>5 field form yang fokus dan optimal</li>
+                        <li>Material Symbols Outlined integration</li>
+                        <li>Filter berdasarkan outlet/lokasi</li>
+                        <li>Toast notification dengan status indicator</li>
+                    </div>
+
+                    <a href="index2/html/index.html" class="reference-button">Buka Referensi 2</a>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Fitur Utama Kedua Versi</h3>
+                <ul>
+                    <li>CRUD operations lengkap (Create, Read, Update, Delete)</li>
+                    <li>Integrasi CRUDCRUD REST API</li>
+                    <li>Form validation untuk semua input</li>
+                    <li>Responsif untuk mobile, tablet, dan desktop</li>
+                    <li>Material Design 3 compliance</li>
+                    <li>Accessibility WCAG 2.1 Level AA</li>
+                    <li>Tanpa build tools, langsung buka di browser</li>
+                    <li>Search, filter, dan sort functionality</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>Untuk GitHub Pages</h3>
+                <p>Kedua referensi dapat diakses dalam satu repository. Struktur folder memudahkan deployment ke GitHub Pages. Cukup push ke repository dengan format username.github.io dan kedua referensi langsung accessible dari homepage ini.</p>
+            </div>
+
+            <div class="info-section">
+                <h3>Dokumentasi</h3>
+                <p>Setiap folder memiliki README.md yang menjelaskan purpose, fitur, dan cara kustomisasi. Dokumentasi lengkap tersedia di README.md root directory.</p>
+                <ul>
+                    <li>README.md - Dokumentasi utama dan panduan penggunaan</li>
+                    <li>index1/ - Folder referensi 1 dengan subfolder untuk HTML, CSS, VueJS, Material Design 3</li>
+                    <li>index2/ - Folder referensi 2 dengan struktur yang sama</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div>Dibuat oleh: Ibnu Javier Z</div>
+        <div style="margin-top: 8px; opacity: 0.8;">
+            Instagram: <a href="https://www.instagram.com/ibnu.jz" target="_blank" style="color: #10b981; text-decoration: none; font-weight: 600;">@ibnu.jz</a>
+        </div>
+        <div style="margin-top: 8px; opacity: 0.8;">Manajemen Diskon Version 1.0.0</div>
+    </footer>
+</body>
+</html>

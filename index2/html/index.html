@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Diskon - Nutapos Style</title>
+    
+    <!-- Google Fonts (Inter) & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../material-design-3/material-design-3.css">
+
+    <!-- VueJS 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+
+<div id="app">
+    <!-- HEADER -->
+    <header class="page-header">
+        <div>
+            <h1>Manajemen Diskon</h1>
+            <div class="subtitle">Atur promo dan voucher untuk outlet Anda</div>
+        </div>
+        <button class="btn btn-primary" @click="openModal()">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            Tambah Diskon
+        </button>
+    </header>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+        <div class="search-wrapper">
+            <span class="material-symbols-outlined icon">search</span>
+            <input type="text" v-model="searchQuery" class="search-input" placeholder="Cari nama diskon...">
+        </div>
+
+        <div class="filter-wrapper">
+            <select v-model="filterOutlet" class="filter-select">
+                <option value="all">Semua Outlet</option>
+                <option value="Kopi Anak Bangsa">Kopi Anak Bangsa</option>
+                <option value="Nutapos Center">Nutapos Center</option>
+                <option value="Outlet Jakarta">Outlet Jakarta</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- MAIN CARD (TABLE) -->
+    <main class="card">
+        <!-- Loading State -->
+        <div v-if="isLoading" style="padding: 48px; display: flex; justify-content: center;">
+            <div style="width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: var(--color-primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+        </div>
+
+        <!-- Table -->
+        <div v-else class="table-container">
+            <table v-if="paginatedDiscounts.length > 0">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" 
+                                :checked="isAllSelected" 
+                                @change="toggleSelectAll"
+                            >
+                        </th>
+                        <th @click="sortBy('nama')" class="sortable" :class="{ active: sortKey === 'nama' }">
+                            Nama Diskon
+                            <span class="material-symbols-outlined sort-icon">
+                                {{ sortKey === 'nama' ? (sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'swap_vert' }}
+                            </span>
+                        </th>
+                        <th @click="sortBy('tipe')" class="sortable" :class="{ active: sortKey === 'tipe' }" style="width: 150px;">
+                            Tipe
+                            <span class="material-symbols-outlined sort-icon">
+                                {{ sortKey === 'tipe' ? (sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'swap_vert' }}
+                            </span>
+                        </th>
+                        <th style="width: 150px;">Nilai</th>
+                        <th>API URL (Outlet)</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 100px; text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in paginatedDiscounts" :key="item._id">
+                        <td>
+                            <input type="checkbox" v-model="selectedRows" :value="item._id">
+                        </td>
+                        <td>
+                            <div style="font-weight: 500; color: #374151;">{{ item.nama }}</div>
+                            <div style="font-size: 12px; color: var(--color-text-secondary);">
+                                Berakhir: {{ formatDate(item.berlakuSampai) }}
+                            </div>
+                        </td>
+                        <td>
+                            <span v-if="item.tipe === 'Persentase'" class="badge badge-persen">Persentase</span>
+                            <span v-else class="badge" style="background-color: #f3f4f6; color: #4b5563;">Nominal</span>
+                        </td>
+                        <td style="font-weight: 500;">{{ formatDisplayValue(item) }}</td>
+                        <td>
+                            <div style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: monospace; font-size: 12px; color: var(--color-text-secondary);" :title="item.apiUrl">
+                                {{ item.apiUrl }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="status-text" :style="{ color: isActive(item.berlakuSampai) ? '#10b981' : '#9ca3af' }">
+                                <span class="status-dot" :style="{ backgroundColor: isActive(item.berlakuSampai) ? '#10b981' : '#9ca3af' }"></span>
+                                {{ isActive(item.berlakuSampai) ? 'Aktif' : 'Non-Aktif' }}
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                                <button class="btn-icon" @click="editItem(item)" title="Edit">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </button>
+                                <button class="btn-icon delete" @click="deleteItem(item._id)" title="Hapus">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!-- Empty State -->
+            <div v-else style="padding: 48px; text-align: center; color: var(--color-text-secondary);">
+                <span class="material-symbols-outlined" style="font-size: 48px; color: #d1d5db;">inbox</span>
+                <p style="margin-top: 16px;">Tidak ada data ditemukan.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL POPUP -->
+    <div class="modal-overlay" :class="{ open: isModalOpen }" @click.self="closeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                {{ isEditing ? 'Edit Diskon' : 'Tambah Diskon Baru' }}
+            </div>
+            
+            <form @submit.prevent="saveDiscount">
+                <!-- Nama -->
+                <div class="form-group">
+                    <label class="form-label">Nama Diskon</label>
+                    <input type="text" v-model="form.nama" class="form-input" placeholder="Contoh: Promo Akhir Tahun" required>
+                </div>
+
+                <!-- Tipe & Nilai -->
+                <div style="display: flex; gap: 16px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Tipe Diskon</label>
+                        <select v-model="form.tipe" class="form-input" required>
+                            <option value="Persentase">Persentase (%)</option>
+                            <option value="Nominal">Nominal (Rp)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Nilai</label>
+                        <input type="number" v-model="form.nilai" class="form-input" placeholder="0" required>
+                    </div>
+                </div>
+
+                <!-- Exp Date -->
+                <div class="form-group">
+                    <label class="form-label">Berlaku Sampai</label>
+                    <input type="date" v-model="form.berlakuSampai" class="form-input" required>
+                </div>
+
+                <!-- API URL -->
+                <div class="form-group">
+                    <label class="form-label">API URL (Outlet)</label>
+                    <input type="url" v-model="form.apiUrl" class="form-input" placeholder="https://..." required>
+                </div>
+
+                <!-- Actions -->
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" @click="closeModal">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ isEditing ? 'Simpan Perubahan' : 'Buat Diskon' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" :class="{ show: toastMessage }">
+        <span class="material-symbols-outlined toast-icon">check_circle</span>
+        {{ toastMessage }}
+    </div>
+</div>
+
+<script src="../vuejs/app.js"></script>
+
+</body>
+</html>
